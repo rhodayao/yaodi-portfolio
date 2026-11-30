@@ -1,41 +1,11 @@
-import { useRef, useState, type FocusEvent, type PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useContent } from '../context/ContentContext'
-import type { Project } from '../types'
 import { ArrowUpRight } from './Icons'
 import { AiCover } from './AiCover'
 
 export function WorkIndex() {
   const { content } = useContent()
   const projects = [...content.projects].sort((a, b) => a.order - b.order)
-  const [active, setActive] = useState<number | null>(null)
-  const previewRef = useRef<HTMLDivElement | null>(null)
-
-  function placePreview(clientX: number, clientY: number) {
-    const node = previewRef.current
-    if (!node) return
-    const width = node.offsetWidth || 430
-    const height = node.offsetHeight || 300
-    const gap = 28
-    let x = clientX + gap
-    let y = clientY - height / 2
-    if (x + width > window.innerWidth - 24) x = clientX - width - gap
-    x = Math.max(16, Math.min(x, window.innerWidth - width - 16))
-    y = Math.max(16, Math.min(y, window.innerHeight - height - 16))
-    node.style.transform = `translate3d(${x}px, ${y}px, 0)`
-  }
-
-  function handleMove(event: PointerEvent<HTMLAnchorElement>) {
-    if (event.pointerType !== 'mouse') return
-    placePreview(event.clientX, event.clientY)
-  }
-
-  function handleFocus(event: FocusEvent<HTMLAnchorElement>) {
-    const rect = event.currentTarget.getBoundingClientRect()
-    placePreview(rect.left + rect.width * 0.55, rect.top + rect.height / 2)
-  }
-
-  const activeProject: Project | null = active === null ? null : projects[active] || null
 
   return (
     <section className="work-section" id="work" aria-labelledby="work-heading">
@@ -78,39 +48,46 @@ export function WorkIndex() {
             <Link
               to={`/work/${project.slug}`}
               key={project.slug}
-              className={`work-row ${active === index ? 'is-active' : ''}`}
-              onPointerEnter={(event) => {
-                setActive(index)
-                if (event.pointerType === 'mouse') placePreview(event.clientX, event.clientY)
-              }}
-              onPointerMove={handleMove}
-              onPointerLeave={() => setActive(null)}
-              onFocus={handleFocus}
-              onBlur={() => setActive(null)}
+              className="work-card"
+              data-reveal
+              style={{ transitionDelay: `${Math.min(index, 3) * 80}ms` }}
               data-cursor="VIEW"
               aria-label={`查看项目：${project.title}，${project.subtitle}`}
             >
-              <span className="work-row-index">0{index + 1}</span>
-              <span className="work-row-main">
-                <span className="work-row-title">{project.title}</span>
-                <span className="work-row-en">{project.titleEn}</span>
-                <span className="work-row-summary">{project.summary}</span>
-              </span>
-              <span className="work-row-meta">
-                <span>{project.category}</span>
-                <span>{project.year}</span>
-              </span>
-              <span className="work-row-arrow">
-                <ArrowUpRight size={24} />
-              </span>
-
-              <span className="work-row-mobile-media">
+              <div className="work-card-media">
                 {project.coverStyle === 'ai' ? (
-                  <AiCover project={project} compact />
+                  <AiCover project={project} />
                 ) : (
-                  <img src={project.cover} alt={project.coverAlt} loading="lazy" />
+                  <img
+                    src={project.cover}
+                    alt={project.coverAlt}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                  />
                 )}
-              </span>
+                <span className="work-card-badge">
+                  CASE {String(index + 1).padStart(2, '0')}
+                </span>
+                <span className="work-card-view">
+                  查看项目 <ArrowUpRight size={16} />
+                </span>
+              </div>
+
+              <div className="work-card-body">
+                <span className="work-card-index">{String(index + 1).padStart(2, '0')}</span>
+                <div className="work-card-copy">
+                  <h3>
+                    {project.title}
+                    <em>{project.titleEn}</em>
+                  </h3>
+                  <p>{project.summary}</p>
+                </div>
+                <div className="work-card-meta">
+                  <span className="work-meta-label">PROJECT TYPE</span>
+                  <span className="work-meta-value">{project.category}</span>
+                  <span className="work-meta-label">PERIOD</span>
+                  <span className="work-meta-value">{project.year}</span>
+                </div>
+              </div>
             </Link>
           ))}
         </div>
@@ -121,26 +98,6 @@ export function WorkIndex() {
           <Link to="/work/bown-ai" className="work-foot-link" data-cursor="OPEN">
             最新项目 / 博闻智数 <ArrowUpRight size={16} />
           </Link>
-        </div>
-      </div>
-
-      <div
-        ref={previewRef}
-        className={`work-preview ${active !== null ? 'is-visible' : ''}`}
-        aria-hidden="true"
-      >
-        <div className="work-preview-inner">
-          {activeProject ? (
-            activeProject.coverStyle === 'ai' ? (
-              <AiCover project={activeProject} compact />
-            ) : (
-              <img src={activeProject.cover} alt="" loading="eager" />
-            )
-          ) : null}
-          <div className="work-preview-tag">
-            <span>{activeProject ? activeProject.year : ''}</span>
-            <span>VIEW PROJECT</span>
-          </div>
         </div>
       </div>
     </section>
