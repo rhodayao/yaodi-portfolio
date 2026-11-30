@@ -67,12 +67,21 @@ export function ExperienceSection() {
                   <div className="timeline-detail-inner">
                     <p className="timeline-summary">{item.summary}</p>
                     <ul className="timeline-highlights">
-                      {item.highlights.map((highlight) => (
-                        <li key={highlight}>
-                          <span>↳</span>
-                          {highlight}
-                        </li>
-                      ))}
+                      {item.highlights.map((highlight) => {
+                        const colonIdx = highlight.indexOf('：')
+                        const hasPrefix = colonIdx > 0 && colonIdx <= 8
+                        const prefix = hasPrefix ? highlight.slice(0, colonIdx + 1) : null
+                        const body = hasPrefix ? highlight.slice(colonIdx + 1) : highlight
+                        return (
+                          <li key={highlight}>
+                            <span className="timeline-arrow" aria-hidden="true">↳</span>
+                            <span className="timeline-highlight-text">
+                              {prefix && <strong className="timeline-highlight-label">{prefix}</strong>}
+                              {body}
+                            </span>
+                          </li>
+                        )
+                      })}
                     </ul>
                   </div>
                 </div>
