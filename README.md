@@ -220,6 +220,12 @@ PDF 裁切的项目图位于 `frontend/public/images/`，后续可直接替换�
 
 ---
 
+## 版本回退
+
+所有改动都有 Git 版本与 Tag，可随时回退，方法见 [ROLLBACK.md](ROLLBACK.md)。
+
+---
+
 ## 常用命令
 
 | 命令 | 作用 |
