@@ -16,7 +16,7 @@ export function WorkIndex() {
       <div className="section-shell">
         <header className="work-head" data-reveal>
           <div className="section-label">
-            <span className="section-no">03</span>
+            <span className="section-no">02</span>
             <span>SELECTED WORK</span>
             <span className="section-line" />
             <span className="section-meta">2024 — 2026</span>

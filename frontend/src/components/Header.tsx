@@ -5,8 +5,7 @@ import { useLocalTime, useReducedMotion } from '../hooks/useSite'
 import { Close, Menu, ArrowUpRight } from './Icons'
 
 const NAV = [
-  { id: 'about', label: '关于', en: 'ABOUT' },
-  { id: 'experience', label: '经历', en: 'EXPERIENCE' },
+  { id: 'about', label: '关于', en: 'PROFILE' },
   { id: 'work', label: '作品', en: 'WORK' },
   { id: 'contact', label: '联系', en: 'CONTACT' },
 ]

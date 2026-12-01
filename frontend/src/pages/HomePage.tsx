@@ -4,8 +4,7 @@ import { useContent } from '../context/ContentContext'
 import { usePageMeta, useReveal } from '../hooks/useSite'
 import { Hero } from '../components/Hero'
 import { WorkIndex } from '../components/WorkIndex'
-import { AboutSection } from '../components/AboutSection'
-import { ExperienceSection } from '../components/ExperienceSection'
+import { AboutExperienceSection } from '../components/AboutExperienceSection'
 import { ContactSection } from '../components/ContactSection'
 
 const STRIP = [
@@ -43,8 +42,7 @@ export function HomePage() {
   return (
     <div className="home-page">
       <Hero />
-      <AboutSection />
-      <ExperienceSection />
+      <AboutExperienceSection />
       <div className="capability-strip" aria-hidden="true">
         <div className="capability-track">
           {[...STRIP, ...STRIP].map((item, index) => (

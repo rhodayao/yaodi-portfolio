@@ -31,7 +31,7 @@ export function ContactSection() {
       <div className="section-shell contact-shell">
         <div className="contact-head" data-reveal>
           <div className="section-label">
-            <span className="section-no">04</span>
+            <span className="section-no">03</span>
             <span>CONTACT / 联系</span>
             <span className="section-line" />
             <span className="section-meta">WUHAN · CHINA</span>
