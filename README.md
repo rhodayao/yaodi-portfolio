@@ -41,7 +41,8 @@ portfolio-website/
 │
 ├─ scripts/
 │  ├─ build.mjs                esbuild 构建前台
-│  └─ package-pages.mjs        生成 Cloudflare Pages 静态包
+│  ├─ package-pages.mjs        生成 Cloudflare Pages 静态包
+│  └─ auto-sync.sh             自动提交推送 GitHub + 尝试部署 Worker
 │
 ├─ docs/preview/               README 预览图
 ├─ wrangler.jsonc              Worker 配置（KV、静态资源）
@@ -236,6 +237,9 @@ PDF 裁切的项目图位于 `frontend/public/images/`，后续可直接替换�
 | `npm run cf:dev` | 构建 + 本地 Worker |
 | `npm run cf:deploy` | 构建 + 部署 Cloudflare Worker |
 | `npm run package:pages` | 构建 + 生成 Pages 静态 zip |
+| `bash scripts/auto-sync.sh` | 提交本地改动 → 推送 GitHub → 尝试部署 Cloudflare |
+
+> 已配置每天 18:00 的定时任务自动执行 auto-sync 并汇报结果，日志见 `auto-sync.log`。
 
 ---
 
