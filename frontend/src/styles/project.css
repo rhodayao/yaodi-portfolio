@@ -2287,3 +2287,23 @@
     display: none;
   }
 }
+
+/* 详情页大标题：按 AntD 字号阶梯收敛，避免过大 */
+.project-heading h1 {
+  font-size: clamp(2.6rem, 4.6vw, 4.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+@media (max-width: 1080px) {
+  .project-heading h1 {
+    font-size: clamp(2.3rem, 6.4vw, 3.2rem);
+  }
+}
+
+@media (max-width: 600px) {
+  .project-heading h1 {
+    font-size: clamp(2rem, 9vw, 2.6rem);
+    line-height: 1.12;
+  }
+}
