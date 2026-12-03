@@ -1342,6 +1342,13 @@ function ProjectsTab({
                     notify={notify}
                   />
                 </Field>
+                <Field label="详情页首图（16:9，可留空）" wide>
+                  <ImageField
+                    value={project.coverWide || ''}
+                    onChange={(value) => update((d) => void (d.projects[index].coverWide = value))}
+                    notify={notify}
+                  />
+                </Field>
                 <Field label="封面替代文字" wide>
                   <TextInput
                     value={project.coverAlt}

@@ -30,7 +30,7 @@ function ProjectMedia({ project }: { project: Project }) {
   return (
     <img
       className="project-media"
-      src={project.cover}
+      src={project.coverWide || project.cover}
       alt={project.coverAlt}
       loading="eager"
     />

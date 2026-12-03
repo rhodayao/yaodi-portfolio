@@ -62,6 +62,7 @@ export type Project = {
   client: string
   team: string
   cover: string
+  coverWide?: string
   coverAlt: string
   coverStyle: 'image' | 'ai' | string
   accent: string

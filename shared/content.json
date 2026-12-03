@@ -218,9 +218,9 @@
       "duration": "2024.03 — 至今",
       "client": "武汉光谷信息技术股份有限公司",
       "team": "AI 应用事业部 · 产品 / 设计 / 研发",
-      "cover": "",
-      "coverAlt": "博闻智数金融 AI 智能问数平台交互示意",
-      "coverStyle": "ai",
+      "cover": "/images/project-bown-ai.jpg",
+      "coverAlt": "博闻智数 V2.5 智能问数平台首页",
+      "coverStyle": "image",
       "accent": "#c8f04f",
       "showcase": "ai",
       "summary": "让不懂 SQL 的金融从业者，用一句自然语言完成过去需要写代码才能完成的数据分析。",
@@ -288,7 +288,8 @@
           "layout": "text"
         }
       ],
-      "gallery": []
+      "gallery": [],
+      "coverWide": "/images/project-bown-ai-wide.jpg"
     },
     {
       "slug": "gzqx",
