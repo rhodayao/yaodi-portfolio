@@ -4016,3 +4016,107 @@ a.contact-detail:hover {
     grid-template-columns: 82px minmax(0, 1fr);
   }
 }
+
+/* =========================================================
+   Ant Design typography & spacing overrides
+   字阶 12/14/16/20/24/30/38、行高=字号+8、8px 间距栅格
+   ========================================================= */
+
+body {
+  font-size: 14px;
+  line-height: 1.5714;
+}
+
+.micro-label,
+.section-label,
+.header-clock,
+.availability,
+.menu-toggle,
+.hero-coord {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  line-height: 1.667;
+}
+
+.section-note,
+.work-card-copy p,
+.ae-head-main > p,
+.about-paragraphs p,
+.ae-summary,
+.timeline-summary,
+.ae-highlights li,
+.timeline-highlights li,
+.skill-group li,
+.experience-foot p,
+.contact-aside > p,
+.ae-info dd,
+.ae-job h3 span,
+.hero-intro,
+.ae-role {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.ae-info dt,
+.ae-tags span,
+.ae-job-tags span,
+.work-meta-value,
+.work-card-badge,
+.work-card-view,
+.footer-bottom,
+.contact-note,
+.hero-stat-label {
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.ae-job h3,
+.work-card-copy h3,
+.ae-timeline-head h3,
+.skill-group-head span,
+.principle h4,
+.brand-copy strong,
+.ae-profile-body h3 {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.section-title-cn,
+.work-title-cn,
+.ae-title {
+  font-size: clamp(30px, 4vw, 46px);
+  line-height: 1.2727;
+}
+
+.timeline-title strong {
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.ae-head { gap: 24px; }
+.ae-head-main { gap: 32px; }
+.ae-grid { gap: 32px; margin-top: 48px; }
+.ae-profile-body { padding: 16px 8px 8px; }
+.ae-tags { gap: 8px; margin-top: 16px; }
+.ae-highlights { gap: 8px; margin-top: 16px; }
+.ae-job-tags { margin-top: 16px; }
+.ae-job { padding-bottom: 32px; }
+.ae-job-meta { gap: 8px; }
+.ae-info > div { padding: 12px 0; gap: 8px; }
+.work-card-body { padding: 24px 0 16px; gap: 16px; }
+.work-list { gap: 64px; }
+.about-paragraphs { gap: 16px; }
+.principle { padding: 16px 0; }
+.hero-stat { padding-top: 16px; }
+.footer-grid { margin-top: 32px; padding-top: 24px; }
+.section { padding: 96px 0; }
+
+.ae-title,
+.work-title-cn,
+.section-title-cn,
+.ae-job h3,
+.work-card-copy h3,
+.ae-profile-body h3,
+.timeline-title strong {
+  font-weight: 600;
+}
