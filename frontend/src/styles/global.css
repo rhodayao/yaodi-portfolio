@@ -4120,3 +4120,22 @@ body {
 .timeline-title strong {
   font-weight: 600;
 }
+
+/* 作品标题：按 AntD 字阶上调两级 16 → 24（行高 24 → 32） */
+.work-card-copy h3 {
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+}
+
+.work-card-copy h3 em {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 860px) {
+  .work-card-copy h3 {
+    font-size: 20px;
+    line-height: 28px;
+  }
+}
