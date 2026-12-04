@@ -42,7 +42,7 @@ if [ ! -d .git ]; then
   exit 1
 fi
 
-GIT=(git -c http.version=HTTP/1.1 -c http.postBuffer=524288000)
+GIT=(git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=25)
 
 # ---------- 1. 提交本地改动 ----------
 if [ -n "$(git status --porcelain)" ]; then
