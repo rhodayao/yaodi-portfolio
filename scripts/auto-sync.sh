@@ -1,15 +1,38 @@
 #!/bin/bash
-# auto-sync.sh — 自动提交本地改动、推送 GitHub，并尝试部署 Cloudflare Worker
-# 用法: bash scripts/auto-sync.sh
-# 日志: 同仓库 auto-sync.log（已被 gitignore）
+# auto-sync.sh — 同步本地内容到 GitHub 与 Cloudflare
+#
+# 用法:
+#   bash scripts/auto-sync.sh            # 完整同步
+#   bash scripts/auto-sync.sh --git-only # 只推 GitHub，不碰 Cloudflare
+#
+# 可选凭证文件 .sync.env（已 gitignore）:
+#   CLOUDFLARE_API_TOKEN=...
+#   CLOUDFLARE_ACCOUNT_ID=...
+#
+# 日志: auto-sync.log
 
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 LOG="$ROOT/auto-sync.log"
+GIT_ONLY=0
+[ "${1:-}" = "--git-only" ] && GIT_ONLY=1
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOG"; }
+
+export PATH="/Users/yaodi/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH"
+export HOME="$ROOT/.wrangler-home"
+export XDG_CONFIG_HOME="$ROOT/.wrangler-home/.config"
+export WRANGLER_HOME="$ROOT/.wrangler-home"
+export GIT_TERMINAL_PROMPT=0
+
+if [ -f "$ROOT/.sync.env" ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . "$ROOT/.sync.env"
+  set +a
+fi
 
 log "===== auto-sync start ====="
 
@@ -18,56 +41,83 @@ if [ ! -d .git ]; then
   exit 1
 fi
 
-export GIT_TERMINAL_PROMPT=0
 GIT=(git -c http.version=HTTP/1.1 -c http.postBuffer=524288000)
 
-# 1) 工作区有改动则提交
+# ---------- 1. 提交本地改动 ----------
 if [ -n "$(git status --porcelain)" ]; then
   git add -A 2>>"$LOG"
   if git diff --cached --quiet; then
-    log "SKIP: 只有被忽略的文件，无需提交"
+    log "SKIP: 只有被忽略的文件"
   else
-    MSG="chore: auto-sync $(date '+%Y-%m-%d %H:%M')"
-    git commit -m "$MSG" >>"$LOG" 2>&1 && log "COMMIT: $MSG" || log "ERROR: commit 失败，见日志"
+    MSG="chore: sync $(date '+%Y-%m-%d %H:%M')"
+    git commit -m "$MSG" >>"$LOG" 2>&1 && log "COMMIT: $MSG" || log "ERROR: commit 失败"
   fi
 else
   log "NOCHANGE: 工作区干净"
 fi
 
-# 2) 先拉取远端（网页端改过配置时避免冲突），再推送
+# ---------- 2. 同步 GitHub ----------
+PUSHED=0
 if "${GIT[@]}" pull --rebase --autostash origin main >>"$LOG" 2>&1; then
   if "${GIT[@]}" push origin main >>"$LOG" 2>&1; then
-    log "PUSH: GitHub 推送成功"
+    log "PUSH: GitHub 已同步"
     PUSHED=1
   else
-    log "ERROR: GitHub 推送失败（可能是网络或凭证问题），见日志"
-    PUSHED=0
+    log "ERROR: GitHub 推送失败（网络或凭证问题）"
   fi
 else
-  log "ERROR: git pull --rebase 失败，已跳过 push；如远端有冲突请手动处理"
+  log "ERROR: git pull --rebase 失败，已回滚 rebase；请手动处理冲突"
   git rebase --abort 2>/dev/null
-  PUSHED=0
 fi
 
-# 3) 部署 Cloudflare Worker（需要 wrangler 已登录或使用 CLOUDFLARE_API_TOKEN）
-if [ -n "${CLOUDFLARE_API_TOKEN:-}" ] || [ -f "$ROOT/.wrangler-home/.wrangler/config/default.toml" ]; then
-  PATH="/Users/yaodi/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH"
-  export HOME="$ROOT/.wrangler-home"
-  export XDG_CONFIG_HOME="$ROOT/.wrangler-home/.config"
-  export WRANGLER_HOME="$ROOT/.wrangler-home"
-  if node node_modules/typescript/bin/tsc -p frontend/tsconfig.json --noEmit >>"$LOG" 2>&1 \
-     && node scripts/build.mjs >>"$LOG" 2>&1 \
-     && node node_modules/wrangler/bin/wrangler.js deploy >>"$LOG" 2>&1; then
-    log "DEPLOY: Cloudflare Worker 部署成功"
-  else
-    log "WARN: Cloudflare 部署失败或跳过（若已连接 GitHub 自动构建，push 成功即会自动部署）"
+if [ "$GIT_ONLY" = "1" ]; then
+  log "SKIP: --git-only，未处理 Cloudflare"
+  log "===== auto-sync end ====="
+  exit 0
+fi
+
+# ---------- 3. 构建 ----------
+if ! node node_modules/typescript/bin/tsc -p frontend/tsconfig.json --noEmit >>"$LOG" 2>&1; then
+  log "ERROR: TypeScript 检查未通过，跳过 Cloudflare 同步"
+  log "===== auto-sync end ====="
+  exit 1
+fi
+if ! node scripts/build.mjs >>"$LOG" 2>&1; then
+  log "ERROR: 前端构建失败，跳过 Cloudflare 同步"
+  log "===== auto-sync end ====="
+  exit 1
+fi
+log "BUILD: 前端构建完成"
+
+# ---------- 4. 部署 Worker + 同步 KV 内容 ----------
+WRANGLER="node node_modules/wrangler/bin/wrangler.js"
+
+if ! $WRANGLER whoami 2>&1 | grep -q "You are logged in\|@"; then
+  if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+    log "WARN: 未登录 Cloudflare，跳过部署与内容同步"
+    log "      在 Cloudflare 控制台建 API Token 写入 .sync.env，或执行 npx wrangler login"
+    log "===== auto-sync end ====="
+    exit 0
   fi
+fi
+
+if $WRANGLER deploy >>"$LOG" 2>&1; then
+  log "DEPLOY: Worker 已发布"
 else
-  if [ "$PUSHED" = "1" ]; then
-    log "DEPLOY: 未配置 wrangler 登录；如 Workers 已连接 GitHub，推送即触发自动构建部署"
-  else
-    log "DEPLOY: 跳过（本次没有新提交推送到 GitHub）"
-  fi
+  log "ERROR: Worker 部署失败，见日志"
+fi
+
+# 用本地 shared/content.json 覆盖线上 KV，保证线上显示与本地一致
+if $WRANGLER kv key put --binding=PORTFOLIO_KV content --path=shared/content.json --remote >>"$LOG" 2>&1; then
+  log "KV: 已写入 shared/content.json"
+else
+  log "ERROR: KV 内容写入失败"
+fi
+
+if $WRANGLER kv key get --binding=PORTFOLIO_KV content --remote >>"$LOG" 2>&1; then
+  log "VERIFY: KV 内容可读"
+else
+  log "WARN: KV 内容校验失败"
 fi
 
 log "===== auto-sync end ====="
