@@ -10,7 +10,9 @@
     "check": "tsc -p frontend/tsconfig.json --noEmit",
     "cf:dev": "node scripts/build.mjs && wrangler dev",
     "cf:deploy": "tsc -p frontend/tsconfig.json --noEmit && node scripts/build.mjs && wrangler deploy",
-    "package:pages": "node scripts/build.mjs && node scripts/package-pages.mjs"
+    "package:pages": "node scripts/build.mjs && node scripts/package-pages.mjs",
+    "sync": "bash scripts/auto-sync.sh",
+    "sync:git": "bash scripts/auto-sync.sh --git-only"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.2.8",
