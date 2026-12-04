@@ -58,16 +58,16 @@ fi
 
 # ---------- 2. 同步 GitHub ----------
 PUSHED=0
-if "${GIT[@]}" pull --rebase --autostash origin main >>"$LOG" 2>&1; then
-  if "${GIT[@]}" push origin main >>"$LOG" 2>&1; then
-    log "PUSH: GitHub 已同步"
-    PUSHED=1
-  else
-    log "ERROR: GitHub 推送失败（网络或凭证问题）"
-  fi
-else
-  log "ERROR: git pull --rebase 失败，已回滚 rebase；请手动处理冲突"
+if ! "${GIT[@]}" pull --rebase --autostash origin main >>"$LOG" 2>&1; then
   git rebase --abort 2>/dev/null
+  log "WARN: git pull 失败（多为网络问题），直接尝试推送"
+fi
+
+if "${GIT[@]}" push origin main >>"$LOG" 2>&1; then
+  log "PUSH: GitHub 已同步"
+  PUSHED=1
+else
+  log "ERROR: GitHub 推送失败；若提示 non-fast-forward，请先手动 git pull --rebase"
 fi
 
 if [ "$GIT_ONLY" = "1" ]; then
