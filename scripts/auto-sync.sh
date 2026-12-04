@@ -22,10 +22,11 @@ GIT_ONLY=0
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOG"; }
 
 export PATH="/Users/yaodi/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH"
-export HOME="$ROOT/.wrangler-home"
-export XDG_CONFIG_HOME="$ROOT/.wrangler-home/.config"
-export WRANGLER_HOME="$ROOT/.wrangler-home"
 export GIT_TERMINAL_PROMPT=0
+
+# wrangler 用独立的 home，避免污染用户目录；git 仍用真实 HOME 以读取凭据
+WR_HOME="$ROOT/.wrangler-home"
+export WRANGLER_HOME="$WR_HOME"
 
 if [ -f "$ROOT/.sync.env" ]; then
   set -a
@@ -101,9 +102,9 @@ fi
 log "BUILD: 前端构建完成"
 
 # ---------- 4. 部署 Worker + 同步 KV 内容 ----------
-WRANGLER="node node_modules/wrangler/bin/wrangler.js"
+WRANGLER=(env HOME="$WR_HOME" XDG_CONFIG_HOME="$WR_HOME/.config" node node_modules/wrangler/bin/wrangler.js)
 
-if ! $WRANGLER whoami 2>&1 | grep -q "You are logged in\|@"; then
+if ! "${WRANGLER[@]}" whoami 2>&1 | grep -q "You are logged in\|@"; then
   if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
     log "WARN: 未登录 Cloudflare，跳过部署与内容同步"
     log "      在 Cloudflare 控制台建 API Token 写入 .sync.env，或执行 npx wrangler login"
@@ -112,20 +113,20 @@ if ! $WRANGLER whoami 2>&1 | grep -q "You are logged in\|@"; then
   fi
 fi
 
-if $WRANGLER deploy >>"$LOG" 2>&1; then
+if "${WRANGLER[@]}" deploy >>"$LOG" 2>&1; then
   log "DEPLOY: Worker 已发布"
 else
   log "ERROR: Worker 部署失败，见日志"
 fi
 
 # 用本地 shared/content.json 覆盖线上 KV，保证线上显示与本地一致
-if $WRANGLER kv key put --binding=PORTFOLIO_KV content --path=shared/content.json --remote >>"$LOG" 2>&1; then
+if "${WRANGLER[@]}" kv key put --binding=PORTFOLIO_KV content --path=shared/content.json --remote >>"$LOG" 2>&1; then
   log "KV: 已写入 shared/content.json"
 else
   log "ERROR: KV 内容写入失败"
 fi
 
-if $WRANGLER kv key get --binding=PORTFOLIO_KV content --remote >>"$LOG" 2>&1; then
+if "${WRANGLER[@]}" kv key get --binding=PORTFOLIO_KV content --remote >>"$LOG" 2>&1; then
   log "VERIFY: KV 内容可读"
 else
   log "WARN: KV 内容校验失败"
