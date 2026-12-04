@@ -237,9 +237,16 @@ PDF 裁切的项目图位于 `frontend/public/images/`，后续可直接替换�
 | `npm run cf:dev` | 构建 + 本地 Worker |
 | `npm run cf:deploy` | 构建 + 部署 Cloudflare Worker |
 | `npm run package:pages` | 构建 + 生成 Pages 静态 zip |
-| `bash scripts/auto-sync.sh` | 提交本地改动 → 推送 GitHub → 尝试部署 Cloudflare |
+| `npm run sync` | 提交本地改动 → 推送 GitHub → 部署 Cloudflare → 覆盖 KV 内容 |
+| `npm run sync:git` | 只同步 GitHub，不碰 Cloudflare |
 
-> 已配置每天 18:00 的定时任务自动执行 auto-sync 并汇报结果，日志见 `auto-sync.log`。
+> 已配置「每周六 22:00」定时任务执行 `npm run sync` 并汇报结果，日志见 `auto-sync.log`。
+>
+> **Cloudflare 同步前置条件**（二选一）：
+> 1. `npx wrangler login` 登录一次；或
+> 2. 复制 `.sync.env.example` 为 `.sync.env`，填入 `CLOUDFLARE_API_TOKEN`（需要 Workers Scripts:Edit、Workers KV Storage:Edit 权限）。
+>
+> 每次同步会用 `shared/content.json` 覆盖线上 KV 的 `content` 键，确保线上与本地内容一致；若在后台改了内容，请先导出到 `shared/content.json` 再同步。
 
 ---
 
